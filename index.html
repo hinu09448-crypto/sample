@@ -361,123 +361,91 @@ button:disabled {
 
 </main>
 
-<script>
 
-// 31 December 2026, 8:30 PM IST
 const unlock = new Date(
     "2026-12-31T21:20:00+05:30"
 ).getTime();
 
 const el = id => document.getElementById(id);
 
-let musicStarted = false;
+let letterOpened = false;
 
-function tick() {
+function openLetter() {
+    if (letterOpened) return;
 
-    let remaining = unlock - Date.now();
-
-    if (remaining <= 0) {
-
-        ["d", "h", "m", "s"].forEach(
-            x => el(x).textContent = "00"
-        );
-
-        el("open").disabled = false;
-
-        el("status").textContent =
-            "Happy New Year 2027, Harshitha! ♡";
-
-        el("intro").textContent =
-            "The wait is over. This little letter is yours. ❤️";
-
-        return;
-    }
-
-    let values = [
-        Math.floor(remaining / 86400000),
-        Math.floor(remaining % 86400000 / 3600000),
-        Math.floor(remaining % 3600000 / 60000),
-        Math.floor(remaining % 60000 / 1000)
-    ];
-
-    ["d", "h", "m", "s"].forEach((x, i) => {
-        el(x).textContent = String(values[i]).padStart(2, "0");
-    });
-}
-
-tick();
-setInterval(tick, 1000);
-
-
-// Music controls
-
-const audio = el("audio");
-const playButton = el("playMusic");
-
-async function playSong() {
-
-    try {
-
-        await audio.play();
-
-        musicStarted = true;
-
-        playButton.textContent = "❚❚ Pause music";
-
-        el("status").textContent =
-            "♪ Music is playing for you ❤️";
-
-    } catch (error) {
-
-        el("status").textContent =
-            "Tap Play music to start the song. ♡";
-
-    }
-}
-
-playButton.onclick = () => {
-
-    if (audio.paused) {
-        playSong();
-    } else {
-
-        audio.pause();
-
-        playButton.textContent = "▶ Play music";
-
-    }
-};
-
-
-// Automatically attempt music playback when website opens
-
-window.addEventListener("load", () => {
-
-    playSong();
-
-});
-
-
-// Open letter
-
-el("open").onclick = async () => {
+    letterOpened = true;
 
     el("letter").classList.add("show");
-
     el("open").style.display = "none";
+
+    el("status").textContent =
+        "Happy New Year 2027, Harshitha! ♡";
 
     el("letter").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 
-    if (!musicStarted) {
-        await playSong();
+    const audio = el("audio");
+
+    audio.play().catch(() => {
+        el("status").textContent =
+            "Tap Play music to listen. ❤️";
+    });
+}
+
+function tick() {
+    const remaining = unlock - Date.now();
+
+    if (remaining <= 0) {
+        ["d", "h", "m", "s"].forEach(id => {
+            el(id).textContent = "00";
+        });
+
+        el("open").disabled = false;
+
+        el("intro").textContent =
+            "The wait is over. This little letter is yours. ❤️";
+
+        openLetter();
+        return;
     }
 
+    const values = [
+        Math.floor(remaining / 86400000),
+        Math.floor(remaining % 86400000 / 3600000),
+        Math.floor(remaining % 3600000 / 60000),
+        Math.floor(remaining % 60000 / 1000)
+    ];
+
+    ["d", "h", "m", "s"].forEach((id, i) => {
+        el(id).textContent =
+            String(values[i]).padStart(2, "0");
+    });
+}
+
+el("open").onclick = openLetter;
+
+const audio = el("audio");
+const playButton = el("playMusic");
+
+playButton.onclick = () => {
+    if (audio.paused) {
+        audio.play().then(() => {
+            playButton.textContent = "❚❚ Pause music";
+        }).catch(() => {
+            el("status").textContent =
+                "Unable to play audio. Check the song file.";
+        });
+    } else {
+        audio.pause();
+        playButton.textContent = "▶ Play music";
+    }
 };
 
-</script>
+audio.onended = () => {
+    playButton.textContent = "▶ Play music";
+};
 
-</body>
-</html>
+tick();
+setInterval(tick, 250);
