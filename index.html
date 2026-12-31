@@ -242,7 +242,7 @@ button:disabled {
 
 <p class="sub" id="intro">
     A few words I wanted you to carry into the new year.<br>
-    Let's open them at 8:30 PM. ✨
+    Let's open them at 9:20 PM. ✨
 </p>
 
 <section class="panel">
@@ -291,24 +291,12 @@ button:disabled {
     Open your letter
 </button>
 
-<div class="music">
-
-    <div style="font:12px Arial;color:#d9c8df">
-        ♪ A little melody for this moment
-    </div>
-
-    <button id="playMusic">
-        ▶ Play music
-    </button>
-
-</div>
-
 <audio id="audio" loop preload="auto">
     <source src="./song.mp3.mp3" type="audio/mpeg">
 </audio>
 
 <div class="status" id="status">
-    31 December 2026 · 8:30 PM · India Standard Time
+    31 December 2026 · 9:20 PM · India Standard Time
 </div>
 
 </section>
@@ -374,24 +362,24 @@ function openLetter() {
     if (letterOpened) return;
 
     letterOpened = true;
-
     el("letter").classList.add("show");
     el("open").style.display = "none";
-
-    el("status").textContent =
-        "Happy New Year 2027, Harshitha! ♡";
+    el("status").textContent = "Happy New Year 2027, Harshitha! ♡";
 
     el("letter").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 
-    const audio = document.getElementById("audio");
-
-audio.volume = 1;
-audio.play().catch(error => {
-    console.log("Audio playback was blocked:", error);
-});
+    // This function runs directly from the Open your letter click,
+    // which gives the browser the user interaction needed for audio.
+    const audio = el("audio");
+    audio.volume = 1;
+    audio.play().catch(error => {
+        console.error("Audio could not start:", error);
+        el("status").textContent =
+            "The letter is open! If the song doesn't start, check that song.mp3.mp3 is uploaded beside index.html.";
+    });
 }
 
 function tick() {
@@ -407,7 +395,6 @@ function tick() {
         el("intro").textContent =
             "The wait is over. This little letter is yours. ❤️";
 
-        openLetter();
         return;
     }
 
@@ -425,27 +412,6 @@ function tick() {
 }
 
 el("open").onclick = openLetter;
-
-const audio = el("audio");
-const playButton = el("playMusic");
-
-playButton.onclick = () => {
-    if (audio.paused) {
-        audio.play().then(() => {
-            playButton.textContent = "❚❚ Pause music";
-        }).catch(() => {
-            el("status").textContent =
-                "Unable to play audio. Check the song file.";
-        });
-    } else {
-        audio.pause();
-        playButton.textContent = "▶ Play music";
-    }
-};
-
-audio.onended = () => {
-    playButton.textContent = "▶ Play music";
-};
 
 tick();
 setInterval(tick, 250);
