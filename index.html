@@ -386,12 +386,12 @@ function openLetter() {
         block: "start"
     });
 
-    const audio = el("audio");
+    const audio = document.getElementById("audio");
 
-    audio.play().catch(() => {
-        el("status").textContent =
-            "Tap Play music to listen. ❤️";
-    });
+audio.volume = 1;
+audio.play().catch(error => {
+    console.log("Audio playback was blocked:", error);
+});
 }
 
 function tick() {
