@@ -358,28 +358,39 @@ const el = id => document.getElementById(id);
 
 let letterOpened = false;
 
-function openLetter() {
+async function openLetter() {
     if (letterOpened) return;
 
     letterOpened = true;
+
+    const audio = el("audio");
+
     el("letter").classList.add("show");
     el("open").style.display = "none";
-    el("status").textContent = "Happy New Year 2027, Harshitha! ♡";
+
+    el("status").textContent =
+        "Happy New Year 2027, Harshitha! ♡";
 
     el("letter").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 
-    // This function runs directly from the Open your letter click,
-    // which gives the browser the user interaction needed for audio.
-    const audio = el("audio");
-    audio.volume = 1;
-    audio.play().catch(error => {
-        console.error("Audio could not start:", error);
+    try {
+        audio.volume = 1;
+        await audio.play();
+
         el("status").textContent =
-            "The letter is open! If the song doesn't start, check that song.mp3.mp3 is uploaded beside index.html.";
-    });
+            "Your letter is open. Enjoy the music! ♡";
+
+    } catch (error) {
+        console.error(error);
+
+        el("status").textContent =
+            "Tap the play button below to start the music. ❤️";
+
+        audio.controls = true;
+    }
 }
 
 function tick() {
